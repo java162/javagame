@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>O'yin</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .person {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+    </style>
+  </head>
+  <body class="bg-blue-700 relative overflow-hidden">
+    <div
+      class="person mt-[-100px] w-10 h-7 bg-green-600 flex justify-center items-center font-bold text-white text-xl rounded"
+    >
+      YOU
+    </div>
+    <div class="mt-5">
+      <div class="flex flex-col mt-24">
+        <div
+          id="tosiq2"
+          class="tosiq bg-red-700 w-[10%] h-[100px] ml-[1200px] mt-8"
+        ></div>
+
+        <div
+          id="tosiq1"
+          class="tosiq bg-red-700 w-[10%] h-[500px] ml-[1200px]"
+        ></div>
+      </div>
+
+      <div class="flex flex-col absolute w-[90%] -mt-[695px] left-0 h-[700px]">
+        <div class="tosiq bg-red-700 w-[95%] h-10 mt-4"></div>
+        <div class="tosiq bg-red-700 w-[100%] h-10 ml-20 mt-9"></div>
+        <div class="tosiq bg-red-700 w-[95%] h-10 mt-9"></div>
+        <div class="tosiq bg-red-700 w-[100%] h-10 ml-20 mt-9"></div>
+        <div class="tosiq bg-red-700 w-[95%] h-10 mt-9"></div>
+        <div class="tosiq bg-red-700 w-[100%] h-10 ml-20 mt-9"></div>
+        <div class="tosiq bg-red-700 w-[100%] h-10 mt-9"></div>
+
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/1505/1505465.png"
+          alt="Finish"
+          class="finish h-10 w-24 mt-5"
+        />
+      </div>
+    </div>
+
+    <script>
+      const person = document.querySelector(".person");
+      const finish = document.querySelector(".finish");
+      const tosiqs = document.querySelectorAll(".tosiq");
+      const container = document.body;
+
+      let y = 0;
+      let x = 0;
+
+      function updatePersonPosition() {
+        person.style.top = `${y}px`;
+        person.style.left = `${x}px`;
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (
+          ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(
+            e.key
+          )
+        ) {
+          e.preventDefault();
+        }
+
+        const containerRect = container.getBoundingClientRect();
+
+        if (e.key === "w" || e.key === "ArrowUp") {
+          y = Math.max(0, y - 5);
+        }
+        if (e.key === "s" || e.key === "ArrowDown") {
+          const maxY = containerRect.height - person.offsetHeight;
+          y = Math.min(maxY, y + 5);
+        }
+        if (e.key === "a" || e.key === "ArrowLeft") {
+          x = Math.max(0, x - 5);
+        }
+        if (e.key === "d" || e.key === "ArrowRight") {
+          const maxX = containerRect.width - person.offsetWidth;
+          x = Math.min(maxX, x + 5);
+        }
+
+        updatePersonPosition();
+        checkTosiqCollision();
+        checkFinishCollision();
+      });
+
+      function checkTosiqCollision() {
+        const personRect = person.getBoundingClientRect();
+        for (let tosiq of tosiqs) {
+          const tosiqRect = tosiq.getBoundingClientRect();
+          const isColliding = !(
+            personRect.bottom < tosiqRect.top ||
+            personRect.top > tosiqRect.bottom ||
+            personRect.right < tosiqRect.left ||
+            personRect.left > tosiqRect.right
+          );
+          if (isColliding) {
+            alert("Kuyib ketding! 🔥");
+            resetGame();
+            break;
+          }
+        }
+      }
+
+      function checkFinishCollision() {
+        const personRect = person.getBoundingClientRect();
+        const finishRect = finish.getBoundingClientRect();
+        const isColliding = !(
+          personRect.bottom < finishRect.top ||
+          personRect.top > finishRect.bottom ||
+          personRect.right < finishRect.left ||
+          personRect.left > finishRect.right
+        );
+        if (isColliding) {
+          celebrateWin();
+        }
+      }
+
+      function resetGame() {
+        x = 20;
+        y = 20;
+        updatePersonPosition();
+      }
+
+      function celebrateWin() {
+        alert("🎉 G‘alaba! 🥳");
+        finish.classList.add("animate-bounce");
+      }
+
+      window.onload = resetGame;
+    </script>
+  </body>
+</html>
